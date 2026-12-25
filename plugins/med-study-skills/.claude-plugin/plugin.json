@@ -1,7 +1,7 @@
 {
   "name": "med-study-skills",
   "displayName": "Med Study Skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Study skills for medical school: lecture tutoring, daily drills, dashboard and week planning, review guides, Anki, video lists and exam results.",
   "author": {
     "name": "Med Study System"

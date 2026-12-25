@@ -7,6 +7,7 @@
 |---|---|---|
 | `CONFIG.blockName`, `blurb`, `eyebrow`, `tagline` (default handwritten note; the student's own note in the Look tab wins) | profile + course map | 'Cardio-Pulm', 'M2 · Fall Term' |
 | `CONFIG.courses` | course map (must match `q.course`) | ['Cardio','Pulm'] |
+| `CONFIG.boards` | profile's board exam date; leave empty if there is none. Pages from before 1.1.1 don't have it: add it after updating them | 'May 2030' |
 | `CONFIG.defaultCourse` | first course | 'Cardio' |
 | `CONFIG.weeks` | course map (order of the Week filter, must match `q.wk`) | ['Week 1',…,'Exam 1 mix'] |
 | `EXAMS` | course map exams. **Months are 0-based in `new Date(y, m, d)`** | {date:new Date(2027,1,12), name:'Cardio Exam 1', when:'Fri Feb 12 · 9 AM'} |
@@ -17,7 +18,7 @@
 Look: don't edit the CSS. Colors and fonts come from the `THEME` block (right after the `imgdata` script). Leave it empty for the cozy default, or fill it with the `style-dashboard` skill. The student can also restyle it themselves in the **Look** tab (color pickers, hex boxes, Google Fonts menus, presets, a readability check); a theme they save there is stored in the database (`settings/theme`) and wins over the `THEME` block.
 
 ## 2. Replace the question bank
-Replace the JSON inside `<script type="application/json" id="bankdata">` (escape `</` as `<\/`). Images go in `<script ... id="imgdata">` as `{ "file.jpg": "data:image/jpeg;base64,…" }`, referenced in `q.img`.
+If the demo questions stay for now, set their `course` to the student's courses. Otherwise, replace the JSON inside `<script type="application/json" id="bankdata">` (escape `</` as `<\/`). Images go in `<script ... id="imgdata">` as `{ "file.jpg": "data:image/jpeg;base64,…" }`, referenced in `q.img`.
 
 ```json
 {"id":"CARDIO-W01-PQ-3","src":"prof|claude|oc","course":"Cardio","wk":"Week 1","topic":"Heart failure",

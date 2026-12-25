@@ -842,7 +842,7 @@ fill();
 </script>
 
 <script>
-const TEMPLATE_VERSION = '1.1.0'; // changed by the maintainer with each template release; never edit on a live page
+const TEMPLATE_VERSION = '1.1.1'; // changed by the maintainer with each template release; never edit on a live page
 const REPORT_REPO = 'DavidAkusu/med-study-reports';           // "owner/repository" that receives problem reports; empty hides the button
 const PAGE_ERRORS = [];           // the last few script errors, added to a problem report
 addEventListener('error',e=>{ if(e.message){ PAGE_ERRORS.push(String(e.message).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); } });
@@ -895,6 +895,7 @@ const CONFIG = {
   courses: ['Course A','Course B'],          // must match q.course values in the bank
   defaultCourse: 'Course A',                 // used when a question has no course
   weeks: ['Week 1','Week 2','Week 3','Week 4'], // order of the Week filter (q.wk values); others are appended
+  boards: '',                               // board exam date shown on Exam results, e.g. 'May 2030'; empty = no date
   eyebrow: 'M1 · Spring Term',              // small line above the title
   tagline: 'slow & steady'                  // handwritten note next to it
 };
@@ -1710,7 +1711,7 @@ function drawResults(){
     '<div class="panel wide"><h2>By discipline</h2><p class="sub">Biggest gap to the class first. Green: doing well · yellow: needs review · red: needs improvement (the report’s own rule). Faded: 1–2 questions, thin evidence.</p>'+rGroupTable('disciplines','Discipline')+'</div>'+
     '<div class="panel"><h2>Live vs. recorded lectures</h2><p class="sub">Synchronous = live, asynchronous = recorded or online.</p>'+rGroupTable('modality','Lectures')+'</div>'+
     '<div class="panel"><h2>By professor</h2><p class="sub">Questions each professor wrote.</p>'+rGroupTable('faculty','Professor')+'</div>'+
-    '<div class="panel wide"><h2>For board review (May 2028)</h2><p class="sub">Objectives marked “needs improvement”. Most are one question, so treat them as things to revisit, not weaknesses.</p>'+(objHTML||'<p class="sub">None. Nice.</p>')+'</div>';
+    '<div class="panel wide"><h2>For board review'+(typeof CONFIG.boards==='string'&&CONFIG.boards?' ('+esc(CONFIG.boards)+')':'')+'</h2><p class="sub">Objectives marked “needs improvement”. Most are one question, so treat them as things to revisit, not weaknesses.</p>'+(objHTML||'<p class="sub">None. Nice.</p>')+'</div>';
 }
 function renderWeak(){ safely('#topicrows',drawWeak); }
 function drawWeak(){
