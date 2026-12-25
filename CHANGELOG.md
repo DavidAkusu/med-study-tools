@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+- "Report a problem" now sends from inside the dashboard. No GitHub account is needed, and requests made offline send themselves later.
+- Your requests are listed under the button, with a note when one is fixed.
+- A viewer you invite to the dashboard sees your requests and not your answers, scores or plan.
+
 ## 1.1.1
 - Exam results no longer shows the same board exam date for everyone. It shows the student's own date, or none.
 - Demo questions are labeled with the student's own course.

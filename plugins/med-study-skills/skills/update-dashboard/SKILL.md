@@ -20,8 +20,10 @@ If the template is newer:
 2. **Build the new page:** `python3 scripts/update_dashboard.py LIVE.html TEMPLATE.html OUT.html`. It carries over the title, look, daily cap, course settings, exams, question bank and pictures, and stops without writing if it can't find one of them. Never work around a stop by hand-copying; report it (`report-a-problem`).
 3. **`changed_outside_settings: true`** means the page has edits the new template would drop. Compare the two pages, tell her what would be lost in plain words, and wait for her answer.
 4. **Check** that the question count matches the live page, and that every question ID and its option order are unchanged.
-5. **Publish to the same link**, replacing only `index.html`, with the live version as the base. If it conflicts, start again from step 1. Never make a second dashboard, delete the old one, or change its capabilities.
-6. **After:** list `attempts` again and check that the count is the same or higher. If anything is wrong, publish the backed-up page to the same link and tell her.
-7. Tell her in one or two lines what's new (from `CHANGELOG.md` in the repository, if it can be read) and that her answers are intact.
+5. **Publish to the same link**, replacing only `index.html`, with the live version as the base. If it conflicts, start again from step 1. Never make a second dashboard, or delete the old one. Leave its capabilities alone, except in step 6.
+6. **Requests rule.** Read what the page declares. If the `db` rules have no `reports` path, declare everything it already has plus `{"path":"reports","read":"view","write":"admin"}`. Then list `attempts` and `reports` as a viewer (`asLevel: "view"`): `attempts` must come back empty. If it doesn't, put the old declaration back and tell her.
+7. **After:** list `attempts` again and check that the count is the same or higher. If anything is wrong, publish the backed-up page to the same link and tell her.
+8. **Her requests.** List `reports`. For each open one that `CHANGELOG.md` clearly says is fixed, merge `{"status":"done","reply":"Fixed in VERSION"}`. Leave the rest open, and never delete one.
+9. Tell her in one or two lines what's new (from `CHANGELOG.md` in the repository, if it can be read) and that her answers are intact.
 
 On planning day, do this without asking first unless step 3 applies. The page can be put back from the backup.

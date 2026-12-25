@@ -19,7 +19,7 @@ From `student-profile.md`: the dashboard link, daily study caps, planning day, l
 - Settings at the top of the main script: `CONFIG` (block name, courses, weeks, header text), `EXAMS` ({date, name, when}; months are 0-based), `CAP` (minutes), `DAYS` (computes the current Mon–Sun week; leave it).
 - Look: the `THEME` block or the Look tab (see `style-dashboard`). Don't edit the CSS.
 - Question bank: JSON inside `<script type="application/json" id="bankdata">`; figures are separate files in `img/`, and `<script … id="imgdata">` maps each name to its path (see "Pictures" in `../study-system/templates/DASHBOARD.md`; a page holds about 16 MB at most, so don't embed new ones as base64). Escape `</` as `<\/` when inlining.
-- Capabilities: `db` (with the owner-only rule `{"path":"","read":"admin","write":"admin"}`) + `sample` + `user`. Republishing the page keeps them; if you ever re-declare, pass all three and keep the rule.
+- Capabilities: `db` (with the rules `{"path":"","read":"admin","write":"admin"}, {"path":"reports","read":"view","write":"admin"}`) + `sample` + `user`. Republishing the page keeps them; if you ever re-declare, pass all three and keep both rules.
 
 ### Week plan features (keep them working)
 - Day columns with a study-minutes bar against the cap, an "Add a task · mins" box per day, drag-and-drop, a Move dropdown, ✕ remove (click twice), checkboxes, and a "Last week" column for unchecked older tasks.

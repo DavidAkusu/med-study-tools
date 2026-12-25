@@ -1,16 +1,21 @@
 ---
 name: "report-a-problem"
-description: "Use when the student says something in the study system is broken, wrong or annoying, or has an idea for it: writes a short report and gives a link that files it on the maintainer's board."
+description: "Use when the student says something in the study system is broken, wrong or annoying, or has an idea for it: saves a short request on her dashboard, where the person who maintains the tool can read it."
 ---
 
 # Report a problem
 
-First fix what you can fix yourself, such as a damaged record or a wrong answer in the bank. File a report when the skills or the dashboard template need the change, or when she asks to.
+First fix what you can fix yourself, such as a damaged record or a wrong answer in the bank. Send a request when the skills or the dashboard template need the change, or when she asks to.
 
-1. Get the report address: `REPORT_REPO` at the top of the main script in `../study-system/templates/block-dashboard-template.html`. If it's empty, give her the report text to send herself.
-2. Write it from what she already told you. Ask at most one question, and only if the problem can't be understood without it.
-   - **Title:** `Bug: …`, `Content: …` or `Idea: …`, under 80 characters.
-   - **Body:** what she did, what happened, what she expected, the skill or tab, the question ID if there is one, the plugin version, and the dashboard's `TEMPLATE_VERSION`.
-3. **Leave out** her answers, scores, profile, lecture text, slides and Anki cards. Name the lecture or question ID instead.
-4. Show her the text and one link: `https://github.com/REPORT_REPO/issues/new?title=…&body=…`, both parts URL-encoded, under 7,000 characters. She presses the green button on GitHub to send it. Never file it for her, and never ask for or store a GitHub password or key.
-5. If GitHub shows "404", she needs to sign in with the invited account, or accept the invitation in her email.
+She can also do this without you: **Report a problem**, under the dashboard's tabs. She never needs a GitHub account.
+
+1. Write it from what she already told you. Ask at most one question, and only if the problem can't be understood without it.
+2. **Leave out** her name, answers, scores, profile, lecture text, slides and Anki cards. Name the lecture or question ID instead.
+3. Show her the text. When she agrees, save it to the dashboard's database as `reports/r` + the time in milliseconds:
+   `{"kind":"Bug|Content|Idea","text":"what she did, what happened, what she expected","info":"plugin version, dashboard TEMPLATE_VERSION, skill or tab, question ID","version":"TEMPLATE_VERSION","ts":<milliseconds>,"status":"open"}`
+4. Tell her it's saved and shows under **Report a problem**.
+
+## Who can read requests
+The maintainer sees them only if she has invited them to the dashboard. It's done once: open the dashboard, press **Share**, enter the maintainer's email, choose **Viewer** (not Editor), and send. A viewer sees only the requests on the page. Her answers, scores and plan are hidden from them by the database rules. The question bank is part of the page's file, so tell her a viewer could get at that. An Editor could read everything, so never suggest it. Never invite anyone for her.
+
+If the dashboard is older than 1.2.0 (or has no `reports` rule), run `update-dashboard` first.

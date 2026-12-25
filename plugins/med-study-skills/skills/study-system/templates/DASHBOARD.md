@@ -42,7 +42,7 @@ A page can be about 16 MB at most, and pictures inside it (base64) use that up a
 - Publish the page and its pictures together from files (`index.html` plus `img/...`, up to 256 files a call). A republish that names only `index.html` keeps the pictures already there.
 
 ## 3. Publish
-Publish the page as an artifact, then declare its capabilities (with the Artifact tool, publish first, then declare): `{"db":{"rules":[{"path":"","read":"admin","write":"admin"}]}, "sample":{}, "user":{}}`. The `admin` rule keeps the student's tasks and answers private to them (and any Editor they invite); without it, anyone signed in who has the link can read them.
+Publish the page as an artifact, then declare its capabilities (with the Artifact tool, publish first, then declare): `{"db":{"rules":[{"path":"","read":"admin","write":"admin"},{"path":"reports","read":"view","write":"admin"}]}, "sample":{}, "user":{}}`. The `reports` rule lets a viewer she invites read the requests she sends with **Report a problem**, and nothing else in the database. The `admin` rule keeps the student's tasks and answers private to them (and any Editor they invite); without it, anyone signed in who has the link can read them.
 - `db` stores the week tasks, answer history (with confidence), and the questions and lecture progress that `lecture-tutor` saves (`questions`, `lectures`); the page shows `questions` live
 - `sample` powers the Ask Claude box
 - the Look tab saves the theme to `settings/theme`, and the layout buttons save to `settings/views`, in the same database
@@ -63,8 +63,8 @@ Tasks live in the artifact database's `tasks` collection. Claude writes them wit
 ## 5. Saving, and getting answers back
 - Answers live in the database, not in the page. Republishing the page never touches them. Deleting the dashboard deletes them, so never delete it to fix a problem.
 - A change that can't be saved is kept on that device (browser storage, keys `bd.pend.*`) and sent by itself when the connection returns or the page is next opened there. The line under the tabs says how many are waiting.
-- **Backup, weekly on planning day and before any change to the page:** list `attempts`, `tasks`, `questions`, `lectures`, `cards`, `cardRequests`, `examResults`, `drills`, `ankiBlocks`, `ankiIndex` and `settings` with the artifact data tool, following the cursor until it is empty, and save them as one JSON file, `{ "attempts/ID": {...}, ... }`, in `Backups/dashboard-YYYY-MM-DD.json`. Keep the last four. Check that the number of answers in the file matches the dashboard.
+- **Backup, weekly on planning day and before any change to the page:** list `attempts`, `tasks`, `questions`, `lectures`, `cards`, `cardRequests`, `examResults`, `drills`, `ankiBlocks`, `ankiIndex`, `reports` and `settings` with the artifact data tool, following the cursor until it is empty, and save them as one JSON file, `{ "attempts/ID": {...}, ... }`, in `Backups/dashboard-YYYY-MM-DD.json`. Keep the last four. Check that the number of answers in the file matches the dashboard.
 - **Restore:** only when she asks. Read what is there now, show what would change, then write back only the missing or damaged documents, at most 50 per call. Never write an older answer over a newer one (compare `ts`).
 
 ## 6. Moving a live page to a newer template
-Use the `update-dashboard` skill. `TEMPLATE_VERSION` and `REPORT_REPO` at the top of the main script belong to the maintainer: never change them on a live page.
+Use the `update-dashboard` skill. `TEMPLATE_VERSION` at the top of the main script belongs to the maintainer: never change it on a live page.

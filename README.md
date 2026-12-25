@@ -16,6 +16,9 @@ Adding the marketplace and installing the plugin are two separate steps. Without
 
 In Claude Code: `/plugin install med-study-skills --marketplace DavidAkusu/med-study-tools`
 
+## Requests from students
+**Report a problem** on the dashboard saves a request in that dashboard's own database. To read them, the maintainer needs one invitation from the student: **Share** on the dashboard, the maintainer's email, **Viewer**. Opening the dashboard's link then shows a list of requests and nothing else from the database.
+
 ## Release a change
 1. Edit the files. For a change to the dashboard template, also raise `TEMPLATE_VERSION` in it.
 2. Raise `version` in `plugins/med-study-skills/.claude-plugin/plugin.json`. Without this, nobody receives the change.

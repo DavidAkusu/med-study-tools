@@ -79,8 +79,15 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;a
 .rp pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted);background:var(--sunk);border-radius:10px;padding:8px 10px;margin:6px 0 12px}
 .rp .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
 .rp-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rp-acts a.btn{text-decoration:none}
-.rp-acts a.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.rp-acts .btn:disabled{opacity:.45;cursor:default}
+.rp .rp-said{margin:8px 0 0}
+.rp-said:empty{display:none}
+.rp h3{font-size:15px;margin:16px 0 8px}
+.rp-list{list-style:none;margin:0;padding:0}
+.rp-list li{border-top:1px solid var(--line);padding:10px 0;font-size:14px;overflow-wrap:anywhere}
+.rp-list p{margin:0;white-space:pre-wrap}
+.rp-list .sub{margin:4px 0 0}
+body.guest .tabs,body.guest .countdown,body.guest #syncnote,body.guest #datanote,body.guest #rp-open,body.guest #rp-form,body.guest .wrap>section{display:none!important}
 
 /* tabs */
 nav.tabs{display:flex;gap:6px;margin:18px 0 8px;position:sticky;top:8px;z-index:5;box-shadow:var(--shadow);overflow-x:auto;background:var(--sunk);padding:5px;border-radius:999px;width:fit-content;max-width:100%}
@@ -507,17 +514,23 @@ nav.tabs button[aria-selected="true"]:after{content:"";position:absolute;right:3
   </nav>
   <div class="syncnote" id="syncnote" role="status">Connecting to your saved progress…</div>
   <div class="syncnote warn" id="datanote" role="status" hidden></div>
-  <button class="rp-open" id="rp-open" aria-expanded="false" aria-controls="rp" hidden>Report a problem</button>
+  <button class="rp-open" id="rp-open" aria-expanded="false" aria-controls="rp">Report a problem</button>
   <div class="rp" id="rp" hidden>
-    <label for="rp-kind">What is it?</label>
-    <select id="rp-kind"><option value="Bug">Something is broken</option><option value="Content">A question or answer looks wrong</option><option value="Idea">An idea or request</option></select>
-    <label for="rp-text">What happened?</label>
-    <textarea id="rp-text" maxlength="3000" placeholder="What you did, and what you expected instead"></textarea>
-    <details><summary class="sub">Details added for you</summary><pre id="rp-info"></pre></details>
-    <p class="sub">This opens a filled-in form on GitHub. Nothing is sent until you press the green button there. You can paste a screenshot into it. If GitHub shows “404”, sign in with the account that was invited.</p>
-    <div class="rp-acts"><a class="btn primary" id="rp-go" target="_blank" rel="noopener" aria-disabled="true">Open the GitHub form ↗</a><button class="btn" id="rp-copy">Copy the report</button><button class="btn ghost" id="rp-close">Close</button></div>
+    <div id="rp-form">
+      <label for="rp-kind">What is it?</label>
+      <select id="rp-kind"><option value="Bug">Something is broken</option><option value="Content">A question or answer looks wrong</option><option value="Idea">An idea or request</option></select>
+      <label for="rp-text">What happened, or what would you like?</label>
+      <textarea id="rp-text" maxlength="3000" placeholder="What you did, and what you expected instead"></textarea>
+      <details><summary class="sub">Details added for you</summary><pre id="rp-info"></pre></details>
+      <p class="sub">People you’ve invited to this dashboard as viewers can read your requests. Your answers, scores and plan stay private.</p>
+      <div class="rp-acts"><button class="btn primary" id="rp-send" disabled>Send</button><button class="btn ghost" id="rp-close">Close</button></div>
+      <p class="sub rp-said" id="rp-said" role="status"></p>
+    </div>
+    <h3 id="rp-head" hidden>Your requests</h3>
+    <p class="sub" id="rp-empty" hidden>No requests yet.</p>
+    <ul class="rp-list" id="rp-list"></ul>
+    <button class="btn" id="rp-copy" hidden>Copy open requests</button>
   </div>
-
 
   <section id="v-plan">
     <div class="stats" id="stats-plan"></div>
@@ -842,8 +855,7 @@ fill();
 </script>
 
 <script>
-const TEMPLATE_VERSION = '1.1.1'; // changed by the maintainer with each template release; never edit on a live page
-const REPORT_REPO = 'DavidAkusu/med-study-reports';           // "owner/repository" that receives problem reports; empty hides the button
+const TEMPLATE_VERSION = '1.2.0'; // changed by the maintainer with each template release; never edit on a live page
 const PAGE_ERRORS = [];           // the last few script errors, added to a problem report
 addEventListener('error',e=>{ if(e.message){ PAGE_ERRORS.push(String(e.message).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); } });
 addEventListener('unhandledrejection',e=>{ PAGE_ERRORS.push(String(e.reason&&e.reason.message||e.reason).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); });
@@ -934,8 +946,9 @@ const LS = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)?
      (2 s, 4 s … up to 1 min), when the connection returns, when the page is shown again, and the next time it is opened.
    - BASE holds what the database last said. What is on screen is BASE + PEND, so an incoming update can't hide an unsaved change.
    - Before a document is replaced, the change is merged into the saved copy, so earlier tries are never overwritten. */
-const PKEY='bd.pend.', COLL={tasks:1,attempts:1,cardRequests:1};
-const BASE={tasks:new Map(),attempts:new Map(),cardRequests:new Map()};
+const PKEY='bd.pend.', COLL={tasks:1,attempts:1,cardRequests:1,reports:1};
+const BASE={tasks:new Map(),attempts:new Map(),cardRequests:new Map(),reports:new Map()};
+let REPORTS=new Map(), guestView=false;   // requests sent with "Report a problem"; guestView: opened by someone who can only read them
 const FRESH=new Set();   // collections the database has answered for in full
 const PEND=new Map();    // 'tasks/t1' -> {patch}|{del:true}
 let deviceOk=true, flushing=false, retryT=null, retryMs=2000, saveErr='', loadLate=false, lostErr='', slowT=null, saveSlow=false;
@@ -962,6 +975,7 @@ function project(c){ // BASE + PEND -> what the page draws
   for(const [p,v] of PEND){ const i=p.indexOf('/'); if(p.slice(0,i)!==c) continue; const id=p.slice(i+1); if(v.del) m.delete(id); else m.set(id,mergeDoc(c,m.get(id),v.patch)); }
   if(c==='tasks') tasks=new Map([...m].map(([id,t])=>[id,cleanTask(t)]));
   else if(c==='attempts') attempts=new Map([...m].map(([id,a])=>[id,cleanAttempt(a)]));
+  else if(c==='reports'){ REPORTS=m; renderReports(); }
   else AREQ=m;
 }
 function queue(path,v){
@@ -1769,7 +1783,10 @@ const cleanCard=c=>({...c,fromQ:strs(c.fromQ)});
 (async()=>{
   const late=setTimeout(()=>{ loadLate=true; syncNote(); },10000);
   try{ db = window.claude && window.claude.use ? await window.claude.use('db') : null; }catch(e){ db=null; }
-  if(!db){ clearTimeout(late); loadLate=false; syncNote(); return; }
+  if(!db){ clearTimeout(late); loadLate=false; syncNote(); renderReports(); return; }
+  try{ const user=await window.claude.use('user'); guestView=!!user&&!(await user.canEdit()); }catch(e){}
+  if(guestView){ clearTimeout(late); document.body.classList.add('guest'); }
+  renderReports();
   syncNote();
   // One listener per collection. A listener that ends for a passing reason is started again; one bad record never stops the others.
   const watch=(c,fn,tries=0)=>db.collection(c).onSnapshot(s=>{
@@ -1781,6 +1798,8 @@ const cleanCard=c=>({...c,fromQ:strs(c.fromQ)});
   }, e=>{ const code=e&&e.code; FRESH.delete(c);
     if((code==='unavailable'||code==='resource_exhausted')&&tries<8) setTimeout(()=>watch(c,fn,tries+1),Math.min(60000,3000*2**tries));
     else if(c==='tasks'||c==='attempts'){ lostErr=code||'error'; syncNote(); } });
+  watch('reports',d=>{ BASE.reports=new Map(d); project('reports'); });
+  if(guestView) return;   // the database shows this viewer nothing else
   watch('tasks',d=>{ BASE.tasks=new Map(d); project('tasks'); renderPlan(); renderStats(); });
   watch('settings',d=>{ const v=(d.find(x=>x[0]==='views')||[])[1]; if(!v) return; let ch=false;
     for(const k of ['plan','quiz','weak']) if(typeof v[k]==='string'&&v[k]!==VIEWS[k]&&document.querySelector('[data-view-page="'+k+'"] [data-view="'+CSS.escape(v[k])+'"]')){ VIEWS[k]=v[k]; ch=true; }
@@ -1795,17 +1814,31 @@ const cleanCard=c=>({...c,fromQ:strs(c.fromQ)});
 })();
 setInterval(renderCountdown, 3600e3);
 
-// ---------- report a problem: builds a GitHub link; holds no key and sends nothing by itself ----------
+// ---------- report a problem: saved in this dashboard's own database, under reports/ ----------
+function rpState(id,r){ return str(r.reply)||(r.status==='done'?'Done':PEND.has('reports/'+id)?'Waiting to send':guestView?'Open':'Sent'); }
+function renderReports(){
+  const all=[...REPORTS].filter(([,r])=>str(r.text)).sort((a,b)=>num(b[1].ts)-num(a[1].ts)), ul=$('#rp-list');
+  ul.replaceChildren(...all.map(([id,r])=>{
+    const li=document.createElement('li'), p=document.createElement('p'), m=document.createElement('p'); m.className='sub';
+    p.textContent=r.text; m.textContent=[({Bug:'Broken',Content:'Question or answer',Idea:'Idea'})[r.kind]||'Request',num(r.ts)?new Date(num(r.ts)).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'',rpState(id,r)].filter(Boolean).join(' · '); li.append(p,m);
+    if(guestView&&str(r.info)){ const pre=document.createElement('pre'); pre.textContent=r.info; li.append(pre); }
+    return li; }));
+  $('#rp-head').hidden=!all.length&&!guestView; $('#rp-head').textContent=guestView?'Requests for this dashboard':'Your requests';
+  $('#rp-empty').hidden=!guestView||!!all.length; if(guestView) $('#rp').hidden=false;
+  $('#rp-copy').hidden=!guestView||!all.some(([,r])=>r.status!=='done');
+  const said=$('#rp-said'), last=said.dataset.id; if(last) said.textContent=db===null?'Kept on this device only. Open this page from your Claude account to send it.':PEND.has('reports/'+last)?'Kept on this device. It sends by itself once you’re connected.':'Sent. It’s in the list below.';
+}
 (()=>{
-  if(!/^[\w.-]+\/[\w.-]+$/.test(REPORT_REPO)) return;
-  const btn=$('#rp-open'), box=$('#rp'), txt=$('#rp-text'), kind=$('#rp-kind'), go=$('#rp-go'); btn.hidden=false;
-  const info=()=>{ const q=curTab==='quiz'&&list[idx]; return ['Dashboard version: '+TEMPLATE_VERSION,'Tab: '+curTab,q?'Question: '+q.id:'','Screen: '+innerWidth+'x'+innerHeight,'Browser: '+navigator.userAgent.slice(0,200),PROBLEMS.size&&[...PROBLEMS.values()].flat().length?'Skipped records: '+[...PROBLEMS.values()].flat().slice(0,5).join(', '):'',PAGE_ERRORS.length?'Errors: '+PAGE_ERRORS.join(' | '):''].filter(Boolean).join('\n'); };
-  const report=()=>{ const t=txt.value.trim(), first=t.split('\n')[0]; return {title:kind.value+': '+(first.length>70?first.slice(0,67)+'…':first), body:t+'\n\n---\n'+info()}; };
-  const sync=()=>{ $('#rp-info').textContent=info(); const ok=!!txt.value.trim(); go.setAttribute('aria-disabled',String(!ok)); if(!ok){ go.removeAttribute('href'); return; } const r=report(); let u; do{ u='https://github.com/'+REPORT_REPO+'/issues/new?title='+encodeURIComponent(r.title)+'&body='+encodeURIComponent(r.body); if(u.length>7000) r.body=Array.from(r.body).slice(0,-200).join(''); }while(u.length>7000); go.href=u; };
+  const btn=$('#rp-open'), box=$('#rp'), txt=$('#rp-text'), kind=$('#rp-kind'), send=$('#rp-send'), said=$('#rp-said');
+  const info=()=>{ const q=curTab==='quiz'&&list[idx], bad=[...PROBLEMS.values()].flat(); return ['Dashboard version: '+TEMPLATE_VERSION,'Tab: '+curTab,q?'Question: '+q.id:'','Screen: '+innerWidth+'x'+innerHeight,'Browser: '+navigator.userAgent.slice(0,200),bad.length?'Skipped records: '+bad.slice(0,5).join(', '):'',PAGE_ERRORS.length?'Errors: '+PAGE_ERRORS.join(' | '):''].filter(Boolean).join('\n'); };
+  const sync=()=>{ $('#rp-info').textContent=info(); send.disabled=!txt.value.trim(); };
   const show=o=>{ box.hidden=!o; btn.setAttribute('aria-expanded',String(o)); if(o){ sync(); txt.focus(); } };
   btn.onclick=()=>show(box.hidden); $('#rp-close').onclick=()=>{ show(false); btn.focus(); };
-  txt.oninput=kind.onchange=sync; go.addEventListener('pointerdown',sync); go.addEventListener('focus',sync);
-  $('#rp-copy').onclick=async e=>{ const r=report(), b=e.target; try{ await navigator.clipboard.writeText(r.title+'\n\n'+r.body); b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy the report',1600); }catch(err){ txt.select(); } };
+  txt.oninput=()=>{ delete said.dataset.id; said.textContent=''; sync(); };
+  send.onclick=()=>{ const text=txt.value.trim(); if(!text) return; const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    txt.value=''; said.dataset.id=id; queue('reports/'+id,{patch:{kind:kind.value,text,info:info(),version:TEMPLATE_VERSION,ts:Date.now(),status:'open'}}); sync(); };
+  $('#rp-copy').onclick=async e=>{ const b=e.target, t=[...REPORTS].filter(([,r])=>r.status!=='done').map(([id,r])=>'['+id+'] '+str(r.kind)+'\n'+str(r.text)+'\n'+str(r.info)).join('\n\n'); try{ await navigator.clipboard.writeText(t); b.textContent='Copied ✓'; }catch(err){ b.textContent='Copying isn’t allowed here'; } setTimeout(()=>b.textContent='Copy open requests',1600); };
+  project('reports');
 })();
 })();
 </script>
