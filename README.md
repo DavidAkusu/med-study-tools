@@ -1,0 +1,25 @@
+# Med study tools
+
+Study skills for medical students using Claude, with a dashboard for the week plan, practice questions, weak spots and Anki. The plugin holds 15 skills, a dashboard template and the prompts the skills use. It contains no student data and no course material.
+
+## Install
+Adding the marketplace and installing the plugin are two separate steps. Without the second one, no skills are added.
+
+1. **Add the marketplace.** In Claude, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, and enter `DavidAkusu/med-study-tools`.
+   Worked: **Med Study Skills** can now be chosen on the Plugins page.
+2. **Install the plugin.** Open **Med Study Skills** and add it.
+   Worked: it's listed with your own plugins, switched on, and its **Skills** tab shows 15 skills.
+3. **Turn on updates.** On the marketplace, turn on **Sync automatically**. To get an update right away, press **Check for updates**.
+4. **Create a project** and paste `project-instructions.txt` into its instructions. This is needed once; the full rules are in the plugin.
+5. Say "set up my study system".
+   Worked: Claude starts the setup questions. If it says the study skills aren't installed, go back to step 2.
+
+In Claude Code: `/plugin install med-study-skills --marketplace DavidAkusu/med-study-tools`
+
+## Release a change
+1. Edit the files. For a change to the dashboard template, also raise `TEMPLATE_VERSION` in it.
+2. Raise `version` in `plugins/med-study-skills/.claude-plugin/plugin.json`. Without this, nobody receives the change.
+3. Add a line to `CHANGELOG.md`.
+4. Run `python3 check.py`, then push to `main`.
+
+Never commit student profiles, answers, slides, transcripts or Anki decks here.

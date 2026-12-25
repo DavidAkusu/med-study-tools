@@ -1,0 +1,14 @@
+{
+  "name": "med-study-tools",
+  "description": "Study skills and dashboard for medical students",
+  "owner": {
+    "name": "Med Study System"
+  },
+  "plugins": [
+    {
+      "name": "med-study-skills",
+      "source": "./plugins/med-study-skills",
+      "description": "Study skills for medical school: lecture tutoring, daily drills, dashboard and week planning, review guides, Anki, video lists and exam results."
+    }
+  ]
+}
