@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Week planning starts by checking that the study skills are current. If they aren't, it says to open Plugins, Med Study Skills, and press Update.
+
 ## 1.3.1
 - If **Send** can't find the connector, the message now says to check its exact name, capital letters included.
 - The install steps say to add the plugin to the Claude account, not only to one computer.

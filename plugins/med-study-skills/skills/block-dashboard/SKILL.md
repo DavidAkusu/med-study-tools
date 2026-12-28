@@ -53,6 +53,7 @@ From `student-profile.md`: the dashboard link, daily study caps, planning day, l
 - When a new block starts, keep old questions; the Course filter separates them.
 
 ## Weekly plan (on the profile's planning day)
+First run `update-dashboard`: it checks that the skills in use and the dashboard are current, and says nothing if they are.
 0. **Back up first:** save the dashboard database to `Backups/` (`../study-system/templates/DASHBOARD.md`, section 5). Do the same before any change to the page.
 1. **Calendar:** read the connected calendar for the week (or the fixed events the student pasted). Timed events go on the board as `cal` cards and don't count toward the cap.
 2. **Load per day:** the profile's cap on free days; busy class days get only Anki + about one lecture or question block. Leave buffer.
