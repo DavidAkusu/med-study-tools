@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+- **Send** can put a request straight on the maintainer's private board, through a connector called "Study requests" that the student adds once with a private address from the maintainer. No GitHub account is needed.
+- Without the connector, a request is still saved on the dashboard, and **Send it now** sends it later. A request sent twice shows up once.
+
 ## 1.2.2
 - New dashboards start with the falling decorations off. Turn them on in the Look tab. Dashboards you already have keep their setting.
 - The day menu stays inside narrow cards on the week plan.

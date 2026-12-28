@@ -523,13 +523,14 @@ nav.tabs button[aria-selected="true"]:after{content:"";position:absolute;right:3
       <label for="rp-text">What happened, or what would you like?</label>
       <textarea id="rp-text" maxlength="3000" placeholder="What you did, and what you expected instead"></textarea>
       <details><summary class="sub">Details added for you</summary><pre id="rp-info"></pre></details>
-      <p class="sub">People you’ve invited to this dashboard as viewers can read your requests. Your answers, scores and plan stay private.</p>
+      <p class="sub" id="rp-who">People you’ve invited to this dashboard as viewers can read your requests. Your answers, scores and plan stay private.</p>
       <div class="rp-acts"><button class="btn primary" id="rp-send" disabled>Send</button><button class="btn ghost" id="rp-close">Close</button></div>
       <p class="sub rp-said" id="rp-said" role="status"></p>
     </div>
     <h3 id="rp-head" hidden>Your requests</h3>
     <p class="sub" id="rp-empty" hidden>No requests yet.</p>
     <ul class="rp-list" id="rp-list"></ul>
+    <button class="btn" id="rp-retry" hidden>Send them now</button>
     <button class="btn" id="rp-copy" hidden>Copy open requests</button>
   </div>
 
@@ -856,7 +857,8 @@ fill();
 </script>
 
 <script>
-const TEMPLATE_VERSION = '1.2.2'; // changed by the maintainer with each template release; never edit on a live page
+const TEMPLATE_VERSION = '1.3.0'; // changed by the maintainer with each template release; never edit on a live page
+const REQUEST_CONNECTOR = 'Study requests';   // the student's connector that puts requests on the maintainer's board; the page holds no key
 const PAGE_ERRORS = [];           // the last few script errors, added to a problem report
 addEventListener('error',e=>{ if(e.message){ PAGE_ERRORS.push(String(e.message).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); } });
 addEventListener('unhandledrejection',e=>{ PAGE_ERRORS.push(String(e.reason&&e.reason.message||e.reason).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); });
@@ -1816,7 +1818,16 @@ const cleanCard=c=>({...c,fromQ:strs(c.fromQ)});
 setInterval(renderCountdown, 3600e3);
 
 // ---------- report a problem: saved in this dashboard's own database, under reports/ ----------
-function rpState(id,r){ return str(r.reply)||(r.status==='done'?'Done':PEND.has('reports/'+id)?'Waiting to send':guestView?'Open':'Sent'); }
+function rpState(id,r){ return str(r.reply)||(r.status==='done'?'Done':r.board?'On the maintainer’s board':PEND.has('reports/'+id)?'Waiting to send':guestView?'Open':boardMcp?(boardBusy.has(id)?'Sending…':'Saved here, not sent yet'):'Sent'); }
+// The page can't reach the board itself: the student's connector does. A request is always saved here first, and the board ignores one it already has, so sending again is safe.
+let boardMcp=null, boardErr=''; const boardBusy=new Set();
+const unsent=()=>[...REPORTS].filter(([id,r])=>/^r[a-z0-9]{6,40}$/.test(id)&&str(r.text).trim()&&!r.board&&r.status!=='done');
+async function toBoard(id){
+  const r=REPORTS.get(id); if(!boardMcp||!r||boardBusy.has(id)) return; boardBusy.add(id); boardErr=''; renderReports();
+  try{ await boardMcp.callTool(REQUEST_CONNECTOR,'send_request',{id,kind:['Bug','Content','Idea'].includes(r.kind)?r.kind:'Bug',text:str(r.text).slice(0,3000),info:str(r.info).slice(0,1500)}); queue('reports/'+id,{patch:{board:true}}); }
+  catch(e){ const c=e&&e.code; boardErr=c==='server_not_connected'||c==='server_not_found'?'the “'+REQUEST_CONNECTOR+'” connector isn’t added to your Claude account yet. Add it under Customize, Connectors':c==='needs_reauth'?'the “'+REQUEST_CONNECTOR+'” connector needs to be reconnected under Customize, Connectors':c==='approval_required'||c==='not_in_manifest'||c==='cancelled'?'Claude needs your OK first. Send it again and choose Allow':c==='blocked_by_policy'?'the “'+REQUEST_CONNECTOR+'” connector is switched off. Turn it on under Customize, Connectors':c==='tool_error'?(str(e.message).slice(0,160)||'the board refused it').replace(/\.$/,''):'the board couldn’t be reached. Try again in a minute'; }
+  boardBusy.delete(id); renderReports();
+}
 function renderReports(){
   const all=[...REPORTS].filter(([,r])=>str(r.text)).sort((a,b)=>num(b[1].ts)-num(a[1].ts)), ul=$('#rp-list');
   ul.replaceChildren(...all.map(([id,r])=>{
@@ -1827,7 +1838,9 @@ function renderReports(){
   $('#rp-head').hidden=!all.length&&!guestView; $('#rp-head').textContent=guestView?'Requests for this dashboard':'Your requests';
   $('#rp-empty').hidden=!guestView||!!all.length; if(guestView) $('#rp').hidden=false;
   $('#rp-copy').hidden=!guestView||!all.some(([,r])=>r.status!=='done');
-  const said=$('#rp-said'), last=said.dataset.id; if(last) said.textContent=db===null?'Kept on this device only. Open this page from your Claude account to send it.':PEND.has('reports/'+last)?'Kept on this device. It sends by itself once you’re connected.':'Sent. It’s in the list below.';
+  const said=$('#rp-said'), last=said.dataset.id; if(last) said.textContent=db===null?'Kept on this device only. Open this page from your Claude account to send it.':PEND.has('reports/'+last)&&!boardBusy.has(last)&&!boardMcp?'Kept on this device. It sends by itself once you’re connected.':!boardMcp?'Sent. It’s in the list below.':(REPORTS.get(last)||{}).board?'Sent. It’s on the maintainer’s board.':boardBusy.has(last)?'Sending… Choose Allow if Claude asks.':'';
+  const wait=!guestView&&boardMcp?unsent():[]; $('#rp-retry').hidden=!wait.length||boardBusy.size>0; $('#rp-retry').textContent=wait.length===1?'Send it now':'Send all '+wait.length+' now';
+  if(boardErr&&!boardBusy.size&&wait.length) said.textContent='Saved here, but not sent: '+boardErr+'.';
 }
 (()=>{
   const btn=$('#rp-open'), box=$('#rp'), txt=$('#rp-text'), kind=$('#rp-kind'), send=$('#rp-send'), said=$('#rp-said');
@@ -1837,7 +1850,9 @@ function renderReports(){
   btn.onclick=()=>show(box.hidden); $('#rp-close').onclick=()=>{ show(false); btn.focus(); };
   txt.oninput=()=>{ delete said.dataset.id; said.textContent=''; sync(); };
   send.onclick=()=>{ const text=txt.value.trim(); if(!text) return; const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    txt.value=''; said.dataset.id=id; queue('reports/'+id,{patch:{kind:kind.value,text,info:info(),version:TEMPLATE_VERSION,ts:Date.now(),status:'open'}}); sync(); };
+    txt.value=''; said.dataset.id=id; queue('reports/'+id,{patch:{kind:kind.value,text,info:info(),version:TEMPLATE_VERSION,ts:Date.now(),status:'open'}}); sync(); toBoard(id); };
+  $('#rp-retry').onclick=async()=>{ for(const [id] of unsent()){ said.dataset.id=id; await toBoard(id); if(boardErr) break; } };
+  (async()=>{ try{ boardMcp=window.claude&&window.claude.use?await window.claude.use('mcp'):null; }catch(e){ boardMcp=null; } if(boardMcp&&!guestView) $('#rp-who').textContent='Send puts your message and the details above on the maintainer’s private board. Your answers, scores and plan stay here.'; renderReports(); })();
   $('#rp-copy').onclick=async e=>{ const b=e.target, t=[...REPORTS].filter(([,r])=>r.status!=='done').map(([id,r])=>'['+id+'] '+str(r.kind)+'\n'+str(r.text)+'\n'+str(r.info)).join('\n\n'); try{ await navigator.clipboard.writeText(t); b.textContent='Copied ✓'; }catch(err){ b.textContent='Copying isn’t allowed here'; } setTimeout(()=>b.textContent='Copy open requests',1600); };
   project('reports');
 })();

@@ -18,7 +18,10 @@ Adding the marketplace and installing the plugin are two separate steps. Without
 In Claude Code: `/plugin install med-study-skills --marketplace DavidAkusu/med-study-tools`
 
 ## Requests from students
-**Report a problem** on the dashboard saves a request in that dashboard's own database. To read them, the maintainer needs one invitation from the student: **Share** on the dashboard, the maintainer's email, **Viewer**. Opening the dashboard's link then shows a list of requests and nothing else from the database.
+**Report a problem** on the dashboard saves a request in that dashboard's own database, and it reaches the maintainer in one of two ways.
+
+- **Straight to a private board.** The student adds a custom connector named exactly `Study requests`, with one tool, `send_request`, at a private address the maintainer runs and gives them. The dashboard calls it when they press **Send**. The address and any keys never belong in this repository or on the dashboard. Without the connector, the request stays saved and can be sent later.
+- **By invitation.** The maintainer needs one invitation from the student: **Share** on the dashboard, the maintainer's email, **Viewer**. Opening the dashboard's link then shows a list of requests and nothing else from the database.
 
 ## Release a change
 1. Edit the files. For a change to the dashboard template, also raise `TEMPLATE_VERSION` in it.
