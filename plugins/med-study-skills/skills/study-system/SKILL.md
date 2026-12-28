@@ -54,7 +54,7 @@ Then write `course-map.md` from what you received, and show it to them to confir
 
 ## 2. First build (after setup)
 1. **Checkpoint:** "I found N lectures, M practice-question PDFs and K Anki decks for [course]. Missing: … Build with what's here?"
-2. Build the dashboard from `templates/block-dashboard-template.html` (follow `templates/DASHBOARD.md`): fill `CONFIG` and `EXAMS` from the course map, `CAP` from the profile, swap in their question bank (or keep the demo questions until questions exist), then publish it and declare the `db` (with the owner-only rule in DASHBOARD.md), `sample` and `user` capabilities, and save the link in the profile.
+2. Build the dashboard from `templates/block-dashboard-template.html` (follow `templates/DASHBOARD.md`): fill `CONFIG` and `EXAMS` from the course map, `CAP` from the profile, swap in their question bank (or keep the demo questions until questions exist), then publish it and declare the `db` (with the owner-only rule in DASHBOARD.md), `sample`, `user` and `mcp` capabilities, and save the link in the profile.
 3. Ask to connect their calendar. If they say no, ask them to paste this week's fixed events instead.
 4. Plan the first week from the calendar and their study rules.
 5. Offer the next step, matched to their profile: review guide for the next exam, Anki sync, or practice questions.
