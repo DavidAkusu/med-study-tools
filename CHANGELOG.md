@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+- New dashboards start with the falling decorations off. Turn them on in the Look tab. Dashboards you already have keep their setting.
+- The day menu stays inside narrow cards on the week plan.
+
 ## 1.2.1
 - The update steps name the right menu: Manage marketplaces, the ⋯ beside med-study-tools, Check for updates.
 
