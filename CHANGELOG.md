@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1
+- The update steps name the right menu: Manage marketplaces, the ⋯ beside med-study-tools, Check for updates.
+
 ## 1.2.0
 - "Report a problem" now sends from inside the dashboard. No GitHub account is needed, and requests made offline send themselves later.
 - Your requests are listed under the button, with a note when one is fixed.
