@@ -128,7 +128,8 @@ nav.tabs .count{font-family:var(--mono);font-size:11px;background:var(--sunk);bo
 .k-setup{background:var(--sunk);color:var(--muted);border:1px dashed var(--line)}
 .mins{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .linkbtn{background:none;border:0;padding:0;white-space:nowrap;color:var(--hema);font-weight:700;font-size:12.5px}
-.acts{grid-column:2;display:flex;align-items:center;gap:6px;margin-top:2px}
+.acts{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.acts .tools{display:flex;align-items:center;gap:6px;margin-left:auto}
 .movesel{font-size:11.5px;padding:1px 2px;border:1px solid var(--line);border-radius:5px;background:var(--surface);max-width:110px}
 .del{background:none;border:0;color:var(--muted);font-size:12px;padding:0 2px}
 .editbtn{background:none;border:0;color:var(--muted);font-size:13px;padding:0 3px}
@@ -674,7 +675,7 @@ const THEME = {
   light: {},
   dark: {},
   fonts: {},
-  decorations: 'auto',
+  decorations: 'off',
   notes: {}
 };
 /* ============================================================================================================================ */
@@ -855,7 +856,7 @@ fill();
 </script>
 
 <script>
-const TEMPLATE_VERSION = '1.2.0'; // changed by the maintainer with each template release; never edit on a live page
+const TEMPLATE_VERSION = '1.2.2'; // changed by the maintainer with each template release; never edit on a live page
 const PAGE_ERRORS = [];           // the last few script errors, added to a problem report
 addEventListener('error',e=>{ if(e.message){ PAGE_ERRORS.push(String(e.message).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); } });
 addEventListener('unhandledrejection',e=>{ PAGE_ERRORS.push(String(e.reason&&e.reason.message||e.reason).slice(0,200)); if(PAGE_ERRORS.length>3) PAGE_ERRORS.shift(); });
@@ -1236,8 +1237,8 @@ function card(id,t){
     (t.action==='drill'?'<button class="linkbtn" data-godrill="1">Start drill →</button>':'')+
     (t.action==='errata'?'<button class="linkbtn" data-goerrata="1">Open fixes →</button>':'')+
     (t.url&&/^https:\/\//.test(t.url)?'<a class="linkbtn" style="text-decoration:none" href="'+esc(t.url)+'" target="_blank" rel="noopener">Open ↗</a>':'')+
-    '<span class="spacer"></span><button class="editbtn" data-edit="'+esc(id)+'" title="Edit task" aria-label="Edit task">✎</button><select class="movesel" data-move="'+esc(id)+'" aria-label="Move to another day"><option disabled'+(DAYS.some(d=>!d.carry&&d.key===t.day)?'':' selected')+'>Move</option>'+opts+'</select>'+
-    '<button class="del'+(pendingDel===id?' confirm':'')+'" data-del="'+esc(id)+'" title="Remove task" aria-label="Remove task">'+(pendingDel===id?'Remove?':'✕')+'</button></div></div>';
+    '<span class="tools"><button class="editbtn" data-edit="'+esc(id)+'" title="Edit task" aria-label="Edit task">✎</button><select class="movesel" data-move="'+esc(id)+'" aria-label="Move to another day"><option disabled'+(DAYS.some(d=>!d.carry&&d.key===t.day)?'':' selected')+'>Move</option>'+opts+'</select>'+
+    '<button class="del'+(pendingDel===id?' confirm':'')+'" data-del="'+esc(id)+'" title="Remove task" aria-label="Remove task">'+(pendingDel===id?'Remove?':'✕')+'</button></span></div></div>';
 }
 const board=$('#board');
 board.addEventListener('change',e=>{

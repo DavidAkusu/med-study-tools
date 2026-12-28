@@ -35,7 +35,7 @@ const THEME = {
   dark:  { bg:'#22161b', surface:'#2c1d24', sunk:'#36242c', line:'#4a3240', ink:'#fbeff3', muted:'#d1b2be',
            hema:'#e88db0', eosin:'#f0a3bf', rose:'#b9a2ea', accent2:'#ecc06b' },
   fonts: { display:'DM Serif Display', serif:'Playfair Display', body:'Nunito', hand:'Caveat' },
-  decorations: 'auto',
+  decorations: 'off',
   notes: { tagline: 'one lecture at a time', cheer: 'lock in', close: 'almost there!' }
 };
 ```
@@ -59,7 +59,7 @@ Rules:
 - **Dark set:** dark `bg`/`surface`/`sunk`/`line` with light `ink`, and lighter, less saturated accents than the light set. Never reuse light hex values in dark mode.
 - **Readability (required):** check contrast before you show the checkpoint, with WCAG ratios: `ink` on `bg`, `ink` on `surface`, `muted` on `surface` ≥ 4.5:1; `hema` and `eosin` on `surface` ≥ 3:1. Do it for both modes. If a pair fails, darken or lighten that color slightly and say which one you nudged and why. (The Look tab shows the same checks live.)
 - `fonts`: `display` = headings, `serif` = the title accent ("· Block 1"), `body` = everything else, `hand` = handwritten notes. Pick a hand font that's readable at 24 px.
-- `decorations`: `'auto'` (changes with the season: snowflakes Dec–Feb, spring flowers Mar–May, suns and birds Jun–Aug, leaves Sep–Nov), or pin one: `'fall'`, `'winter'`, `'spring'`, `'summer'`; `'off'` hides them (good for "less busy" or "minimal"). Old themes with `true`/`false` still work (= `'fall'`/`'off'`).
+- `decorations`: `'off'` by default. Turn them on only if she asks, and keep what a dashboard already has when you change something else. `'auto'` (changes with the season: snowflakes Dec–Feb, spring flowers Mar–May, suns and birds Jun–Aug, leaves Sep–Nov), or pin one: `'fall'`, `'winter'`, `'spring'`, `'summer'`. Old themes with `true`/`false` still work (= `'fall'`/`'off'`).
 - `notes`: the handwritten notes, max 40 characters each: `tagline` (next to the title), `cheer` (on the exam countdown), `close` (countdown in the last 2 days). Leave one out to keep the default. Students can also type these in the Look tab.
 
 ## 3. Publish
@@ -68,7 +68,7 @@ Rules:
 3. Republish to the **same link**. Don't re-declare capabilities: `db`, `sample` and `user` (and the db privacy rule) carry over.
 
 ## 4. If a Look-tab theme was saved
-The saved one wins, so also write your theme to the database: collection `settings`, doc `theme`, the same object as JSON (`{"light":{…},"dark":{…},"fonts":{…},"decorations":"auto","notes":{…}}`). No republish is needed for that part; open dashboards update live.
+The saved one wins, so also write your theme to the database: collection `settings`, doc `theme`, the same object as JSON (`{"light":{…},"dark":{…},"fonts":{…},"decorations":"off","notes":{…}}`). No republish is needed for that part; open dashboards update live.
 If the student wants to go back to the built-in look, delete that doc.
 
 ## 5. Save it and report

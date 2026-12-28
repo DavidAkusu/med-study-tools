@@ -1,6 +1,6 @@
 # Block Dashboard template: how Claude fills it
 
-`block-dashboard-template.html` is the dashboard, emptied out: tabs (Week plan, Questions, Weak spots, Answer-key fixes, Look), layout buttons on each page, filters, the Ask Claude box, seasonal decorations and the cozy look. It ships with 3 demo questions and no tasks.
+`block-dashboard-template.html` is the dashboard, emptied out: tabs (Week plan, Questions, Weak spots, Answer-key fixes, Look), layout buttons on each page, filters, the Ask Claude box, seasonal decorations (off until the student turns them on) and the cozy look. It ships with 3 demo questions and no tasks.
 
 ## 1. Fill in the settings (top of the main script)
 | Setting | Fill from | Example |
