@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+- If **Send** can't find the connector, the message now says to check its exact name, capital letters included.
+- The install steps say to add the plugin to the Claude account, not only to one computer.
+
 ## 1.3.0
 - **Send** can put a request straight on the maintainer's private board, through a connector called "Study requests" that the student adds once with a private address from the maintainer. No GitHub account is needed.
 - Without the connector, a request is still saved on the dashboard, and **Send it now** sends it later. A request sent twice shows up once.

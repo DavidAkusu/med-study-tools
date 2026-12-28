@@ -7,7 +7,7 @@ Adding the marketplace and installing the plugin are two separate steps. Without
 
 1. **Add the marketplace.** In Claude, open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, and enter `DavidAkusu/med-study-tools`.
    Worked: **Med Study Skills** can now be chosen on the Plugins page.
-2. **Install the plugin.** Open **Med Study Skills** and add it.
+2. **Install the plugin.** Open **Med Study Skills** and add it. Do this on the Plugins page of the chat view (or claude.ai), which adds it to the account. The Code view of the desktop app offers **Add to this computer** instead, which is not the one to use here.
    Worked: it's listed with your own plugins, switched on, and its **Skills** tab shows 15 skills.
 3. **Turn on updates.** On the Plugins page, open **Manage marketplaces**, then the **⋯** menu beside **med-study-tools**, and turn on **Sync automatically**. To get an update right away, press **Check for updates** in the same menu. (The plugin's own ⋯ menu doesn't have it.)
    Worked: the commit beside **Synced commit** changes. A notice that executable files may differ is normal after an update that changes a script.
