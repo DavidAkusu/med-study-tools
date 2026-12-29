@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
+- The "Report a problem" window closes when you go to another tab. Anything you typed is still there when you open it again.
 - Week planning starts by checking that the study skills are current. If they aren't, it says to open Plugins, Med Study Skills, and press Update.
 
 ## 1.3.1
