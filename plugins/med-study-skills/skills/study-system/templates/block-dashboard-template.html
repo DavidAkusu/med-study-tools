@@ -99,6 +99,7 @@ nav.tabs .count{font-family:var(--mono);font-size:11px;background:var(--sunk);bo
 .board-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px}
 /* catch up */
+#cu-open{margin-right:auto}
 .cu{margin:0 0 16px}.cu[hidden],.cu-undo[hidden]{display:none}
 .cu-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .cu-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
@@ -1748,7 +1749,7 @@ const cuTitle=id=>'“'+(tasks.get(id)||{title:'a task'}).title+'”';
 function cuSummary(p){ const n=p.moves.filter(m=>m.day!=='later').length, l=p.moves.length-n, out=[];
   if(n) out.push(n+(n===1?' task moves':' tasks move')); if(l) out.push(l+' to Later'); if(p.done.length) out.push(p.done.length+' ticked done'); if(p.waiting.length) out.push(p.waiting.length+' not placed yet');
   const over=p.days.filter(d=>p.used[d]>p.cap(d)&&!p.exams.has(d)); return (out.length?out.join(', ')+'.':'No changes yet.')+(over.length?' Over the limit: '+over.map(cuShort).join('; ')+'.':''); }
-function renderCatch(){ if(guestView) return; const n=cuOpen?0:cuMissed().length; $('#cu-open').textContent='Catch up'+(n?' · '+n:''); cuUndoBar(); if(cuOpen&&!cuDrag) safely('#cu-days',drawCatch); }
+function renderCatch(){ if(guestView) return; const n=cuOpen?0:cuMissed().length; $('#cu-open').textContent='Catch up'+(n?' · '+n+' unfinished':''); $('#cu-open').classList.toggle('primary',n>0); cuUndoBar(); if(cuOpen&&!cuDrag) safely('#cu-days',drawCatch); }
 function drawCatch(){
   const p=cuLast=cuPlan(), sel=(id,cur)=>'<select data-cumove="'+esc(id)+'" aria-label="Move '+esc(tasks.get(id).title)+'">'+(cur?'':'<option selected disabled>Pick a day</option>')+[...p.days,'later'].map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+esc(cuShort(d))+'</option>').join('')+'</select>';
   const mt=p.missed.reduce((n,[id,t])=>n+(CU.status[id]?0:cuMins(t)),0), list=$('.cu-list'), top=list?list.scrollTop:0, f=document.activeElement, fk=f&&f.closest&&f.closest('#cu')&&['custar','custat','cumove','cuno','cuopt'].map(k=>f.dataset[k]!==undefined?'#cu [data-'+k+'="'+CSS.escape(f.dataset[k])+'"]':'').find(Boolean);
