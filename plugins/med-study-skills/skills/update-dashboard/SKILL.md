@@ -9,7 +9,7 @@ Two things can be behind: the installed skills, and the dashboard page. Check bo
 
 ## 1. Are the skills current?
 - Installed version: `version` in `../../.claude-plugin/plugin.json`. Newest version: the same file in the repository named there under `repository`, on its `main` branch (raw.githubusercontent.com). Read only the version number from it.
-- If the installed one is older, tell her in one line, with the link: "There's an update for your study skills. Open [Plugins](https://claude.ai/customize/plugins), choose **Manage marketplaces**, open the ⋯ menu beside med-study-tools and press **Check for updates**." New chats and threads then use it. Don't replace skill files yourself.
+- If the installed one is older, tell her in one line, with the link: "There's an update for your study skills. Open [Plugins](https://claude.ai/customize/plugins), then **Med Study Skills**, and press **Update**." If **Update** is gray, or she says nothing changed: **Manage marketplaces**, the ⋯ beside med-study-tools, **Check for updates**. New chats and threads then use it. Updates normally arrive by themselves; the desktop app can still show **Update** until she presses it. Don't replace skill files yourself.
 - If the check can't be made, say nothing about versions unless she asked.
 
 ## 2. Is the dashboard current?
