@@ -68,7 +68,7 @@ First run `update-dashboard`: it checks that the skills in use and the dashboard
 5. **Life blocks are scheduled, not leftovers:** workouts, work, family, faith and other commitments from the profile get their own cards.
 6. **Setup reminders** (`kind:'setup'`): weekly materials pull (or upload), Anki sync, anything the course map says is coming (lab guide, case packets).
 7. **Exam week:** last day = Anki + retry all misses + skim summaries + read answer-key fixes + rest.
-8. Move unfinished past tasks forward only when asked (or mention them); never delete the student's own tasks.
+8. Move unfinished past tasks forward only when asked (or mention them); never delete the student's own tasks. She can also do it herself with **Catch up** on the Week plan. It treats `cal` and `life` tasks as fixed, so give every real commitment one of those kinds, and it uses `CAP`, `EXAMS` and the course names in `CONFIG.courses` to decide what fits and what is urgent.
 
 ## Objective-check questions (if the student reads guides)
 After reading a guide section, the student does that lecture's objective checks, then Anki.
